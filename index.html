@@ -99,7 +99,7 @@
     justify-content: center;
 ">
 
-        <div
+        <div id="header-brand-logo"
           class="w-40 h-9  text-light-on-primary flex items-center justify-center font-headline font-extrabold text-sm tracking-widest shadow-sm group-hover:scale-105 transition-transform">
           <img class=" object-cover" src="logo.svg" alt="" srcset="">
         </div>
@@ -143,11 +143,11 @@
     <div>
       <div class="flex items-center justify-between pb-6 border-b border-black/5">
         <div class="flex items-center gap-2.5">
-          <div
+          <div id="drawer-agency-logo"
             class="w-12 h-12 rounded-xs  text-white flex items-center justify-center font-headline font-bold text-xs tracking-wider">
             <img class="w-12 h-12" src="icono.png" alt="RGL Cars">
           </div>
-          <span class="font-headline font-bold text-[15px] text-light-on-surface">RGL Cars Automotores</span>
+          <span id="drawer-agency-name" class="font-headline font-bold text-[15px] text-light-on-surface">RGL Cars Automotores</span>
         </div>
         <button type="button" onclick="toggleMenuDrawer()"
           class="w-8 h-8 rounded-full bg-white border border-black/10 flex items-center justify-center text-light-on-surface hover:bg-black/5 active:scale-90 transition-transform cursor-pointer"
@@ -179,7 +179,7 @@
           onclick="toggleMenuDrawer(); switchView('home'); setTimeout(() => document.getElementById('financiacion')?.scrollIntoView({behavior:'smooth'}), 150);"
           class="px-4 py-3 rounded-2xl hover:bg-white text-light-on-surface/80 hover:text-light-on-surface flex items-center gap-3 transition-colors">
           <span class="material-symbols-outlined text-[20px] text-light-on-surface/50">account_balance</span>
-          Financiación Banco Nación
+          <span id="drawer-financing-link">Financiación Banco Nación</span>
         </a>
         <a href="#vender"
           onclick="toggleMenuDrawer(); switchView('home'); setTimeout(() => document.getElementById('vender')?.scrollIntoView({behavior:'smooth'}), 150);"
@@ -267,7 +267,7 @@
           </button>
         </div>
 
-        <p class="text-center font-body text-[11px] text-light-on-surface/50 mt-2">
+        <p id="lead-modal-wa-hint" class="text-center font-body text-[11px] text-light-on-surface/50 mt-2">
           ✓ Te redirigirá al WhatsApp oficial (2966-680024) con tu mensaje precargado.
         </p>
       </form>
@@ -311,7 +311,7 @@
 
         <!-- Título Principal Grande -->
         <h1 class="hero-main-title">
-          Encontrá tu próximo auto <br>en Río Gallegos
+          <span id="home-hero-title">Encontrá tu próximo auto <br>en Río Gallegos</span>
           <span class="inline-flex items-center align-middle ml-2">
             <span class="w-9 h-9 rounded-full bg-[#EFECE4] inline-flex items-center justify-center text-light-primary">
               <span class="material-symbols-outlined text-[22px]">explore</span>
@@ -325,7 +325,7 @@
 
         <!-- Fila Inferior del Header: Bajada Editorial + Buscador al Catálogo -->
         <div class="hero-header-bottom">
-          <p class="hero-subtitle-text">
+          <p id="home-hero-subtitle" class="hero-subtitle-text">
             Flota seleccionada para la estepa y rutas patagónicas. Unidades 0km y usados verificados con financiación
             directa Banco Nación.
           </p>
@@ -447,12 +447,12 @@
             <div>
               <div
                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-[11px] font-label font-bold uppercase tracking-wider text-light-primary mb-2 border border-black/5">
-                <span>Alianza Bancaria Oficial</span>
+                <span id="home-financing-badge">Alianza Bancaria Oficial</span>
               </div>
-              <h2 class="font-headline text-[24px] sm:text-[28px] font-bold text-light-on-surface leading-tight">
+              <h2 id="home-financing-title" class="font-headline text-[24px] sm:text-[28px] font-bold text-light-on-surface leading-tight">
                 Financiación hasta 100% con Banco Nación
               </h2>
-              <p class="font-body text-[14px] sm:text-[15px] text-light-on-surface/75 mt-2 leading-relaxed">
+              <p id="home-financing-desc" class="font-body text-[14px] sm:text-[15px] text-light-on-surface/75 mt-2 leading-relaxed">
                 Adquirí tu nuevo vehículo con la línea de crédito más conveniente de la región. Tramitación directa en
                 Río Gallegos con entrega inmediata y aceptación de permuta.
               </p>
@@ -465,7 +465,7 @@
               <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-light-primary"></span>
                 Permuta llave por llave</span>
             </div>
-            <button onclick="openLeadModal('Financiación Banco Nación 100%')"
+            <button onclick="openLeadModal(ACTIVE_AGENCY.home.tiraFinanciacion)"
               class="bg-light-primary text-light-on-primary px-6 py-2.5 rounded-full font-label text-[13px] font-semibold hover:opacity-95 transition-transform active:scale-95 inline-flex items-center gap-2 cursor-pointer">
               <span>Consultar requisitos</span>
               <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -524,7 +524,7 @@
       <h2 class="text-3xl sm:text-5xl font-headline font-light text-light-on-surface tracking-tight mb-3">
         Inventario seleccionado en Río Gallegos
       </h2>
-      <p class="text-sm md:text-base text-light-on-surface/70 max-w-2xl font-body">
+      <p id="catalog-intro-text" class="text-sm md:text-base text-light-on-surface/70 max-w-2xl font-body">
         Explorá nuestras unidades con precios claros, condiciones de financiación Banco Nación y contacto directo con
         nuestros asesores comerciales.
       </p>
@@ -598,7 +598,7 @@
             <option value="todos">Todas las opciones</option>
             <option value="con-precio">Con precio publicado</option>
             <option value="consultar">Para consultar</option>
-            <option value="bna">Financiación Banco Nación</option>
+            <option id="filter-price-financing-option" value="bna">Financiación Banco Nación</option>
           </select>
         </div>
 
@@ -655,7 +655,7 @@
             <span class="material-symbols-outlined text-lg">smart_toy</span>
           </div>
           <div>
-            <h4 class="text-xs font-headline font-bold tracking-wider uppercase text-white">
+            <h4 id="ai-assistant-title" class="text-xs font-headline font-bold tracking-wider uppercase text-white">
               Asistente RGL
             </h4>
             <span class="text-[10px] text-[#25D366] flex items-center gap-1">
@@ -671,7 +671,7 @@
       <!-- Mensajes del Chat -->
       <div id="ai-chat-messages" class="p-4 h-64 overflow-y-auto text-xs space-y-3 bg-[#FAF8F5] bg-opacity-90 ">
         <div class="flex justify-start">
-          <div
+          <div id="ai-assistant-greeting"
             class="max-w-[85%] px-3.5 py-2.5 rounded-2xl bg-[#F2EFE9] text-light-on-surface border border-black/5 rounded-bl-none leading-relaxed">
             ¡Hola! Soy el asistente virtual de RGL Cars Automotores. ¿Tenés dudas sobre algún vehículo, la financiación
             de Banco Nación o la cotización de tu usado?
@@ -682,7 +682,7 @@
       <!-- Preguntas Rápidas Sugeridas -->
       <div
         class="p-2.5 bg-white border-t border-black/5 flex flex-wrap gap-1.5 overflow-x-auto text-[11px] bg-opacity-80 ">
-        <button data-quick-prompt="¿Cómo financio con Banco Nación?"
+        <button id="ai-quick-financing" data-quick-prompt="¿Cómo financio con Banco Nación?"
           class="px-2.5 py-1 rounded-full bg-[#F3EFE7] hover:bg-[#E9E4D8] text-light-on-surface transition-colors shrink-0 cursor-pointer">
           🏦 Financiación BNA
         </button>
@@ -746,12 +746,12 @@
             class="bg-white/85 backdrop-blur-md rounded-2xl p-5 sm:p-6 border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
             <div class="flex items-center gap-2.5 mb-2 text-light-primary">
               <span class="material-symbols-outlined text-[22px]">location_on</span>
-              <span class="font-headline font-bold text-[13px] uppercase tracking-wider text-light-on-surface">Sucursal
+              <span id="footer-addresses-title" class="font-headline font-bold text-[13px] uppercase tracking-wider text-light-on-surface">Sucursal
                 Río Gallegos</span>
             </div>
-            <p class="font-body text-[13px] text-light-on-surface/80 leading-relaxed">
+            <div id="footer-addresses" class="font-body text-[13px] text-light-on-surface/80 leading-relaxed">
               Río Gallegos, Santa Cruz (CP 9400). Asesoramiento y entrega inmediata en toda la provincia.
-            </p>
+            </div>
           </div>
 
           <div
@@ -761,7 +761,7 @@
               <span class="font-headline font-bold text-[13px] uppercase tracking-wider text-light-on-surface">Horarios
                 de Atención</span>
             </div>
-            <p class="font-body text-[13px] text-light-on-surface/80 leading-relaxed">
+            <p id="footer-hours" class="font-body text-[13px] text-light-on-surface/80 leading-relaxed">
               Lunes a Viernes de 09:00 a 19:30 hs · Sábados de 09:30 a 13:30 hs. Atención personalizada.
             </p>
           </div>
@@ -773,7 +773,7 @@
               <span class="font-headline font-bold text-[13px] uppercase tracking-wider text-light-on-surface">Garantía
                 Patagónica</span>
             </div>
-            <p class="font-body text-[13px] text-light-on-surface/80 leading-relaxed">
+            <p id="footer-financing-summary" class="font-body text-[13px] text-light-on-surface/80 leading-relaxed">
               Financiación hasta 100% con Banco Nación y permutas directas llave por llave en el día.
             </p>
           </div>
@@ -790,7 +790,7 @@
           </div>
  -->
           <!-- Centered Company Name Title -->
-          <h3
+          <h3 id="footer-agency-name"
             class="font-headline font-black text-[30px] sm:text-[24px] tracking-tight text-light-on-surface drop-shadow-sm">
             RGL CARS AUTOMOTORES
           </h3>
@@ -803,7 +803,7 @@
             <button type="button" onclick="openLeadModal('Contacto desde Footer')"
               class="bg-whatsapp hover:bg-whatsapp-dark text-white px-6 py-3 rounded-full font-label text-[13px] font-bold inline-flex items-center gap-2 shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer">
               <span class="material-symbols-outlined text-[19px]">chat</span>
-              <span>Escribir por WhatsApp</span>
+              <span id="footer-whatsapp-label">Escribir por WhatsApp</span>
             </button>
           </div>
 
@@ -818,7 +818,7 @@
         <!-- Bottom Copyright Bar -->
         <div
           class="pt-6 border-t border-black/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-light-on-surface/70 gap-3 bg-white/60 backdrop-blur-md rounded-2xl p-4">
-          <div>
+          <div id="footer-copyright">
             © 2026 RGL Cars Automotores. Todos los derechos reservados. Río Gallegos, Santa Cruz.
           </div>
           <div class="font-mono">
@@ -832,6 +832,7 @@
   </div>
 
   <!-- Scripts de la Aplicación -->
+  <script src="js/agencias.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
   <script src="js/animations.js"></script>

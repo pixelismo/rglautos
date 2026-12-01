@@ -1,8 +1,12 @@
 // Catálogo oficial de datos para RGL Cars Automotores (Río Gallegos, Santa Cruz)
 // Datos estrictos según alcance solicitado: sin inventar precios.
 
-const RGL_WHATSAPP_NUMBER = "5492966680024";
-const RGL_WHATSAPP_DISPLAY = "2966-680024";
+const RGL_WHATSAPP_NUMBER = (typeof ACTIVE_AGENCY !== "undefined" && ACTIVE_AGENCY.whatsapp)
+  ? ACTIVE_AGENCY.whatsapp.numero
+  : "5492966680024";
+const RGL_WHATSAPP_DISPLAY = (typeof ACTIVE_AGENCY !== "undefined" && ACTIVE_AGENCY.whatsapp)
+  ? ACTIVE_AGENCY.whatsapp.display
+  : "2966-680024";
 
 const VEHICLES_DATA = [
   {
@@ -311,30 +315,50 @@ const VEHICLES_DATA = [
   }
 ];
 
-// Helper para armar link de WhatsApp
-const BANK_RATES_DATA = [
-  { id: "bna", name: "Banco Nación", rate: 46, note: "Tasa general préstamos personales / prendarios" },
-  { id: "bna-cliente", name: "Banco Nación (Cliente)", rate: 36, note: "Tasa preferencial para haberes en BNA" },
-  { id: "frances", name: "BBVA Francés", rate: 42, note: "Prendario prendario automotores" },
-  { id: "santander", name: "Banco Santander", rate: 47, note: "Crédito automotor cuota fija" },
-  { id: "santacruz", name: "Banco Santa Cruz", rate: 47, note: "Línea provincial Santa Cruz" }
-];
+// Opciones de financiación derivadas de la ficha de agencia activa
+function getAgencyFinancingOptions() {
+  const fin = (typeof ACTIVE_AGENCY !== "undefined" && ACTIVE_AGENCY.financiacion) ? ACTIVE_AGENCY.financiacion : null;
+  if (fin && Array.isArray(fin.opciones) && fin.opciones.length > 0) {
+    return fin.opciones.map(op => ({
+      id: op.id,
+      name: op.nombre,
+      rate: op.tna,
+      note: op.nota || ""
+    }));
+  }
+  if (fin) {
+    return [{
+      id: "linea-principal",
+      name: fin.nombre,
+      rate: fin.tna,
+      note: `Plazos hasta ${Math.max(...fin.plazos)} meses`
+    }];
+  }
+  return [
+    { id: "bna", name: "Banco Nación", rate: 46, note: "Tasa general préstamos personales / prendarios" }
+  ];
+}
 
+const BANK_RATES_DATA = getAgencyFinancingOptions();
+
+// Helper para armar link de WhatsApp
 function buildWhatsAppLink(vehicle, customText = "") {
+  const agencyName = (typeof ACTIVE_AGENCY !== "undefined" && ACTIVE_AGENCY.nombre) ? ACTIVE_AGENCY.nombre : "RGL Cars Automotores";
+  const financingName = (typeof ACTIVE_AGENCY !== "undefined" && ACTIVE_AGENCY.financiacion) ? ACTIVE_AGENCY.financiacion.nombre : "Banco Nación";
+  const waNumber = (typeof ACTIVE_AGENCY !== "undefined" && ACTIVE_AGENCY.whatsapp) ? ACTIVE_AGENCY.whatsapp.numero : RGL_WHATSAPP_NUMBER;
+
   let message = "";
   if (customText) {
     message = customText;
   } else if (vehicle) {
-    message = `Hola RGL Cars! Me interesa consultar por el ${vehicle.brand} ${vehicle.model} ${vehicle.version} (${vehicle.year}) que vi en su web. ¿Sigue disponible?`;
+    message = `Hola ${agencyName}! Me interesa consultar por el ${vehicle.brand} ${vehicle.model} ${vehicle.version} (${vehicle.year}) que vi en su web. ¿Sigue disponible?`;
     if (vehicle.priceType === 'entrega') {
-      message += ` Quisiera saber más sobre la entrega de ${vehicle.priceDisplay} y la financiación con Banco Nación.`;
+      message += ` Quisiera saber más sobre la entrega de ${vehicle.priceDisplay} y la ${financingName}.`;
     } else if (vehicle.priceType === 'consultar') {
       message += ` Quisiera consultar el precio y condiciones de entrega/permuta.`;
     }
-  } else if (customText) {
-    message = customText;
   } else {
-    message = "Hola RGL Cars! Me gustaría recibir información sobre su catálogo de autos y financiación con Banco Nación en Río Gallegos.";
+    message = `Hola ${agencyName}! Me gustaría recibir información sobre su catálogo de autos y ${financingName} en Río Gallegos.`;
   }
-  return `https://wa.me/${RGL_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
 }

@@ -10,6 +10,7 @@ let currentFilter = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyAgencyConfig();
   renderFeaturedVehicles();
   renderCatalogGrid();
   setupFilterListeners();
@@ -17,6 +18,122 @@ document.addEventListener('DOMContentLoaded', () => {
   setupAiAssistant();
   setupModalHandlers();
 });
+
+/**
+ * 00. Aplicar configuración de la agencia activa (resuelta por URL ?cliente=...)
+ * Usa exclusivamente propiedades de texto/DOM seguras; nunca inserta parámetros de URL como HTML.
+ */
+function applyAgencyConfig() {
+  if (typeof ACTIVE_AGENCY === 'undefined' || !ACTIVE_AGENCY) return;
+  const ag = ACTIVE_AGENCY;
+
+  // Título de pestaña
+  document.title = `${ag.nombre} — Río Gallegos, Patagonia`;
+
+  // Logo en Header (imagen si hay logo, o wordmark en texto con el nombre si es null)
+  const headerLogoEl = document.getElementById('header-brand-logo');
+  if (headerLogoEl) {
+    headerLogoEl.textContent = '';
+    if (ag.logo) {
+      headerLogoEl.className = 'w-40 h-9 text-light-on-primary flex items-center justify-center font-headline font-extrabold text-sm tracking-widest shadow-sm group-hover:scale-105 transition-transform';
+      const img = document.createElement('img');
+      img.className = 'object-cover';
+      img.src = ag.logo;
+      img.alt = ag.nombre;
+      headerLogoEl.appendChild(img);
+    } else {
+      headerLogoEl.className = 'h-9 px-2 text-light-on-surface flex items-center justify-center font-headline font-extrabold text-base sm:text-lg tracking-tight group-hover:scale-105 transition-transform whitespace-nowrap';
+      headerLogoEl.textContent = ag.nombre;
+    }
+  }
+
+  // Logo y nombre en Drawer lateral
+  const drawerLogoEl = document.getElementById('drawer-agency-logo');
+  if (drawerLogoEl) {
+    drawerLogoEl.textContent = '';
+    if (ag.icono) {
+      drawerLogoEl.className = 'w-12 h-12 rounded-xs text-white flex items-center justify-center font-headline font-bold text-xs tracking-wider';
+      const iconImg = document.createElement('img');
+      iconImg.className = 'w-12 h-12';
+      iconImg.src = ag.icono;
+      iconImg.alt = ag.nombre;
+      drawerLogoEl.appendChild(iconImg);
+    } else {
+      drawerLogoEl.className = 'w-11 h-11 rounded-xl bg-light-primary text-white flex items-center justify-center font-headline font-extrabold text-sm tracking-wider shadow-sm shrink-0';
+      drawerLogoEl.textContent = ag.iniciales || ag.nombre.slice(0, 2).toUpperCase();
+    }
+  }
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el && typeof text === 'string') el.textContent = text;
+  };
+
+  setText('drawer-agency-name', ag.nombre);
+  setText('drawer-financing-link', ag.financiacion.nombre);
+  setText('lead-modal-wa-hint', `✓ Te redirigirá al WhatsApp oficial (${ag.whatsapp.display}) con tu mensaje precargado.`);
+
+  // Textos de la Home (titular, subtítulo y tira de financiación)
+  const heroTitleEl = document.getElementById('home-hero-title');
+  if (heroTitleEl && ag.home && ag.home.titular) {
+    // Mantener salto de línea editorial solo si es el titular clásico con "en Río Gallegos"
+    const idx = ag.home.titular.indexOf(' en Río Gallegos');
+    heroTitleEl.textContent = '';
+    if (idx > 0) {
+      heroTitleEl.appendChild(document.createTextNode(ag.home.titular.slice(0, idx) + ' '));
+      heroTitleEl.appendChild(document.createElement('br'));
+      heroTitleEl.appendChild(document.createTextNode(ag.home.titular.slice(idx + 1)));
+    } else {
+      heroTitleEl.textContent = ag.home.titular;
+    }
+  }
+
+  if (ag.home) {
+    setText('home-hero-subtitle', ag.home.subtitulo);
+    setText('home-financing-badge', ag.home.tiraFinanciacionBadge);
+    setText('home-financing-title', ag.home.tiraFinanciacion);
+    setText('home-financing-desc', ag.home.tiraFinanciacionDesc);
+  }
+
+  // Catálogo
+  setText(
+    'catalog-intro-text',
+    `Explorá nuestras unidades con precios claros, condiciones de ${ag.financiacion.nombre.toLowerCase()} y contacto directo con nuestros asesores comerciales.`
+  );
+  setText('filter-price-financing-option', ag.financiacion.nombre);
+
+  // Asistente IA
+  setText('ai-assistant-title', `Asistente ${ag.nombreCorto || ag.nombre}`);
+  setText(
+    'ai-assistant-greeting',
+    `¡Hola! Soy el asistente virtual de ${ag.nombre}. ¿Tenés dudas sobre algún vehículo, nuestra ${ag.financiacion.nombre.toLowerCase()} o la cotización de tu usado?`
+  );
+  const quickFinBtn = document.getElementById('ai-quick-financing');
+  if (quickFinBtn) {
+    quickFinBtn.setAttribute('data-quick-prompt', `¿Cómo funciona la ${ag.financiacion.nombre}?`);
+    quickFinBtn.textContent = `🏦 ${ag.financiacion.nombre}`;
+  }
+
+  // Footer: direcciones, horarios, financiación, firma, WhatsApp y copyright
+  const addressesTitleEl = document.getElementById('footer-addresses-title');
+  if (addressesTitleEl) {
+    addressesTitleEl.textContent = ag.direcciones.length > 1 ? 'Sucursales Río Gallegos' : 'Sucursal Río Gallegos';
+  }
+  const addressesEl = document.getElementById('footer-addresses');
+  if (addressesEl && Array.isArray(ag.direcciones)) {
+    addressesEl.textContent = '';
+    ag.direcciones.forEach((dir, index) => {
+      if (index > 0) addressesEl.appendChild(document.createElement('br'));
+      addressesEl.appendChild(document.createTextNode(dir));
+    });
+  }
+
+  setText('footer-hours', ag.horarios);
+  setText('footer-financing-summary', `${ag.home.tiraFinanciacion} y permutas directas llave por llave en el día.`);
+  setText('footer-agency-name', ag.nombre.toUpperCase());
+  setText('footer-whatsapp-label', `Escribir por WhatsApp (${ag.whatsapp.display})`);
+  setText('footer-copyright', `© 2026 ${ag.nombre}. Todos los derechos reservados. Río Gallegos, Santa Cruz.`);
+}
 
 /**
  * 01. Render de los 5 Vehículos Destacados en la Home (Scroll Horizontal)
@@ -77,7 +194,7 @@ function renderFeaturedVehicles() {
               <span class="text-[17px] font-headline font-semibold text-[#1E382B]">
                 ${v.priceDisplay}
               </span>
-              ${isEntrega ? `<p class="text-[10px] text-[#C86D44] italic">Resto financiado BNA</p>` : ''}
+              ${isEntrega ? `<p class="text-[10px] text-[#C86D44] italic">Resto financiado (${ACTIVE_AGENCY.financiacion.etiquetaCorta})</p>` : ''}
             </div>
             
             <button 
@@ -218,7 +335,7 @@ function renderCatalogGrid() {
               <span class="text-[17px] font-headline font-semibold text-[#1E382B]">
                 ${v.priceDisplay}
               </span>
-              ${isEntrega ? `<p class="text-[10px] text-[#C86D44] italic">Resto financiado BNA</p>` : ''}
+              ${isEntrega ? `<p class="text-[10px] text-[#C86D44] italic">Resto financiado (${ACTIVE_AGENCY.financiacion.etiquetaCorta})</p>` : ''}
             </div>
             <button 
               onclick="openVehicleModal('${v.id}')"
@@ -387,10 +504,10 @@ function handleLeadSubmit(event) {
   const interest = document.getElementById('lead-vehicle-interest')?.value.trim() || "Consulta General";
   const details = document.getElementById('lead-details')?.value.trim() || "";
 
-  let msg = `Hola RGL Cars! Mi nombre es ${name} (Tel: ${phone}). Quisiera consultar sobre: ${interest}.`;
+  let msg = `Hola ${ACTIVE_AGENCY.nombre}! Mi nombre es ${name} (Tel: ${phone}). Quisiera consultar sobre: ${interest}.`;
   if (details) msg += ` Detalle: ${details}.`;
 
-  const waUrl = `https://wa.me/${RGL_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  const waUrl = `https://wa.me/${ACTIVE_AGENCY.whatsapp.numero}?text=${encodeURIComponent(msg)}`;
   closeLeadModal();
   window.open(waUrl, '_blank', 'noopener');
 }
@@ -408,6 +525,15 @@ function openVehicleModal(id) {
 
   const isEntrega = vehicle.priceType === 'entrega';
   const isConsultar = vehicle.priceType === 'consultar';
+  const finConfig = ACTIVE_AGENCY.financiacion;
+  const finOptions = BANK_RATES_DATA;
+  const finPlazos = Array.isArray(finConfig.plazos) && finConfig.plazos.length > 0 ? finConfig.plazos : [12, 24, 36, 48, 60];
+  const defaultPlazo = finPlazos.includes(finConfig.plazoDefault) ? finConfig.plazoDefault : finPlazos[finPlazos.length - 1];
+  const minPlazo = Math.min(...finPlazos);
+  const maxPlazo = Math.max(...finPlazos);
+  const minTna = Math.min(...finOptions.map(o => o.rate));
+  const maxPct = finConfig.porcentajeMaximo || 50;
+  currentSimMonths = defaultPlazo;
 
   modalContent.innerHTML = `
     <!-- Cabecera del Modal -->
@@ -530,23 +656,23 @@ function openVehicleModal(id) {
             </div>
           </div>
 
-          <!-- Bloque Financiación Banco Nación -->
+          <!-- Bloque Financiación -->
           <div class="p-5 rounded-[20px] bg-[#EBF4FA] border border-[#CCE2F0]">
             <div class="flex items-center gap-2 mb-2">
               <span class="material-symbols-outlined text-[#0E5C8A]">account_balance</span>
               <h5 class="text-xs uppercase tracking-wider font-label font-bold text-[#0E5C8A]">
-                Financiación Bancaria Disponible
+                ${finConfig.nombre}
               </h5>
             </div>
             <p class="text-xs text-[#2A526E] leading-relaxed mb-3 font-body">
-              Hasta 50% financiado en cuotas fijas en pesos (BNA, Francés, Santander, Santa Cruz).
+              Hasta ${maxPct}% financiado en cuotas fijas en pesos (${finOptions.map(o => o.name).join(', ')}).
             </p>
             <div class="text-[11px] text-[#446A85] flex items-center justify-between font-mono-data mb-3">
               <span class="flex items-center gap-1">
                 <span class="material-symbols-outlined text-[15px]">schedule</span>
-                <span>12 a 60 meses</span>
+                <span>${minPlazo === maxPlazo ? `${maxPlazo} meses` : `${minPlazo} a ${maxPlazo} meses`}</span>
               </span>
-              <span>Tasas desde 36% TNA</span>
+              <span>${finOptions.length > 1 ? `Tasas desde ${minTna}% TNA` : `Tasa ${minTna}% TNA`}</span>
             </div>
             
             <!-- Botón Desplegable para Simular Crédito -->
@@ -591,16 +717,16 @@ function openVehicleModal(id) {
                 ${isConsultar ? `<p class="text-[10px] text-[#C86D44] mt-1 font-body">Ingresá el valor aproximado para estimar tu entrega y cuotas.</p>` : ''}
               </div>
 
-              <!-- 2. Banco y Tasa -->
+              <!-- 2. Línea / Banco y Tasa -->
               <div>
                 <label class="block text-[11px] font-label font-semibold text-[#5A605A] uppercase tracking-wider mb-1">
-                  Entidad Bancaria & Tasa
+                  ${finOptions.length > 1 ? 'Entidad Bancaria & Tasa' : 'Línea de Financiación & Tasa'}
                 </label>
                 <select 
                   id="sim-bank" 
                   class="w-full px-3 py-2 text-xs font-body font-semibold rounded-xl border border-black/15 bg-[#FAF8F5] focus:outline-none focus:ring-2 focus:ring-[#1E382B]/30 cursor-pointer"
                   onchange="recalcCreditSimulator('${vehicle.id}')">
-                  ${BANK_RATES_DATA.map(b => `<option value="${b.id}" data-rate="${b.rate}">${b.name} (${b.rate}% TNA)</option>`).join('')}
+                  ${finOptions.map(b => `<option value="${b.id}" data-rate="${b.rate}">${b.name} (${b.rate}% TNA)</option>`).join('')}
                 </select>
                 <p id="sim-bank-note" class="text-[10px] text-[#7D827C] mt-1 font-body italic"></p>
               </div>
@@ -612,7 +738,7 @@ function openVehicleModal(id) {
                     <label class="text-[10px] font-label font-semibold text-[#5A605A] uppercase tracking-wider">
                       Entrega Inicial
                     </label>
-                    <span id="sim-downpayment-pct" class="text-[10px] font-mono-data text-[#C86D44] font-bold">50%</span>
+                    <span id="sim-downpayment-pct" class="text-[10px] font-mono-data text-[#C86D44] font-bold">${100 - maxPct}%</span>
                   </div>
                   <input 
                     type="number" 
@@ -627,7 +753,7 @@ function openVehicleModal(id) {
                     <label class="text-[10px] font-label font-semibold text-[#5A605A] uppercase tracking-wider">
                       Saldo Financiado
                     </label>
-                    <span id="sim-loan-pct" class="text-[10px] font-mono-data text-[#1E382B] font-bold">50%</span>
+                    <span id="sim-loan-pct" class="text-[10px] font-mono-data text-[#1E382B] font-bold">${maxPct}%</span>
                   </div>
                   <input 
                     type="number" 
@@ -643,13 +769,13 @@ function openVehicleModal(id) {
                 <label class="block text-[11px] font-label font-semibold text-[#5A605A] uppercase tracking-wider mb-1.5">
                   Plazo en Meses
                 </label>
-                <div class="grid grid-cols-5 gap-1.5" id="sim-months-selector">
-                  ${[12, 24, 36, 48, 60].map(m => `
+                <div class="grid gap-1.5" style="grid-template-columns: repeat(${finPlazos.length}, minmax(0, 1fr));" id="sim-months-selector">
+                  ${finPlazos.map(m => `
                     <button 
                       type="button" 
                       onclick="selectSimulatorMonths(${m}, '${vehicle.id}')"
                       data-months="${m}"
-                      class="sim-month-btn py-1.5 rounded-lg text-xs font-mono-data font-bold border ${m === 48 ? 'bg-[#1E382B] text-white border-[#1E382B]' : 'bg-[#FAF8F5] text-[#1D201D] border-black/10 hover:border-black/30'} transition-colors">
+                      class="sim-month-btn py-1.5 rounded-lg text-xs font-mono-data font-bold border ${m === defaultPlazo ? 'bg-[#1E382B] text-white border-[#1E382B]' : 'bg-[#FAF8F5] text-[#1D201D] border-black/10 hover:border-black/30'} transition-colors">
                       ${m}m
                     </button>
                   `).join('')}
@@ -791,10 +917,13 @@ function recalcCreditSimulator(vehicleId) {
   if (!carPriceInput || !downpaymentInput || !loanInput) return;
 
   const total = parseFloat(carPriceInput.value) || 0;
+  const maxPct = (ACTIVE_AGENCY && ACTIVE_AGENCY.financiacion && ACTIVE_AGENCY.financiacion.porcentajeMaximo)
+    ? ACTIVE_AGENCY.financiacion.porcentajeMaximo
+    : 50;
   
   if (total > 0) {
-    // 50% entrega y 50% saldo por defecto
-    const loan = Math.round(total * 0.5);
+    // Porcentaje máximo financiable según la ficha de agencia activa
+    const loan = Math.round(total * (maxPct / 100));
     const down = total - loan;
     downpaymentInput.value = down;
     loanInput.value = loan;
@@ -898,10 +1027,10 @@ function computeFrenchQuote(loanAmount, vehicle) {
   // Actualizar link de WhatsApp con el mensaje personalizado de la simulación
   if (whatsappLink && vehicle) {
     const downpaymentVal = parseFloat(document.getElementById('sim-downpayment')?.value) || 0;
-    const simMessage = `Hola RGL Cars! Me interesa el ${vehicle.brand} ${vehicle.model} ${vehicle.version} (${vehicle.year}). Hice una simulación de crédito con ${bankData.name} con una entrega inicial de ${formatCurrency(downpaymentVal)} y saldo en ${n} cuotas fijas estimadas de ${formatCurrency(monthlyQuote)}. ¿Podrán asesorarme para iniciar la solicitud?`;
+    const simMessage = `Hola ${ACTIVE_AGENCY.nombre}! Me interesa el ${vehicle.brand} ${vehicle.model} ${vehicle.version} (${vehicle.year}). Hice una simulación de crédito con ${bankData.name} con una entrega inicial de ${formatCurrency(downpaymentVal)} y saldo en ${n} cuotas fijas estimadas de ${formatCurrency(monthlyQuote)}. ¿Podrán asesorarme para iniciar la solicitud?`;
     whatsappLink.href = buildWhatsAppLink(vehicle, simMessage);
     if (whatsappText) {
-      whatsappText.textContent = `Consultar con Simulación de Crédito (${RGL_WHATSAPP_DISPLAY})`;
+      whatsappText.textContent = `Consultar con Simulación de Crédito (${ACTIVE_AGENCY.whatsapp.display})`;
     }
   }
 }
@@ -1044,19 +1173,22 @@ function setupAiAssistant() {
 
   const getBotResponse = (prompt) => {
     const p = prompt.toLowerCase();
-    if (p.includes('bna') || p.includes('banco') || p.includes('financ')) {
-      return "Trabajamos con líneas de crédito de Banco Nación para autos usados y nuevos, con financiación de hasta el 100% o sobre el saldo restante. Los plazos van de 12 a 60 cuotas en pesos fijas o UVA. ¿Querés que un asesor te pase la simulación exacta por WhatsApp?";
+    const ag = ACTIVE_AGENCY;
+    const minP = Math.min(...ag.financiacion.plazos);
+    const maxP = Math.max(...ag.financiacion.plazos);
+    if (p.includes('bna') || p.includes('banco') || p.includes('financ') || p.includes('propia')) {
+      return `Trabajamos con ${ag.financiacion.nombre} (${ag.home.tiraFinanciacion}). Plazos habilitados de ${minP} a ${maxP} cuotas fijas en pesos. ¿Querés que un asesor de ${ag.nombre} te pase la simulación exacta por WhatsApp al ${ag.whatsapp.display}?`;
     }
     if (p.includes('permuta') || p.includes('toman') || p.includes('vendo') || p.includes('usado')) {
-      return "¡Sí! Tomamos vehículos usados en parte de pago (permuta) previa inspección en nuestro salón de Río Gallegos. También podés dejar tu auto en consignación.";
+      return `¡Sí! Tomamos vehículos usados en parte de pago (permuta) previa inspección en ${ag.nombre} (${ag.direcciones.join(' / ')}). También podés dejar tu auto en consignación.`;
     }
     if (p.includes('compass') || p.includes('jeep')) {
-      return "El Jeep Compass Limited 1.3 Turbo 2025 está impecable (~11.293 km, cuero y techo panorámico). Podés coordinar para probarlo hoy mismo en nuestro local o consultar valor por WhatsApp al 2966-680024.";
+      return `El Jeep Compass Limited 1.3 Turbo 2025 está impecable (~11.293 km, cuero y techo panorámico). Podés coordinar para probarlo hoy mismo en nuestro local o consultar valor por WhatsApp al ${ag.whatsapp.display}.`;
     }
     if (p.includes('papeles') || p.includes('transferencia') || p.includes('requisitos')) {
       return "Para transferir solo necesitas tu DNI. Todas nuestras unidades cuentan con verificación policial, libre deudas e informe de dominio al día en el registro automotor de Río Gallegos.";
     }
-    return "¡Gracias por tu consulta! Estoy a disposición para darte detalles de nuestro catálogo. También podés escribirnos al WhatsApp provisorio 2966-680024 para atención humana al instante.";
+    return `¡Gracias por tu consulta! Estoy a disposición para darte detalles del catálogo de ${ag.nombre}. También podés escribirnos al WhatsApp ${ag.whatsapp.display} para atención humana al instante.`;
   };
 
   const handleSend = () => {
