@@ -76,7 +76,7 @@ const AGENCIAS_CONFIG = {
         { id: "propia", nombre: "Financiación propia Le Mans", tna: 46, nota: "Financiación directa de agencia hasta 12 cuotas fijas" }
       ]
     }
-  }
+  },
   frasa: {
     slug: "frasa",
     nombre: "Frasa Automotores",
@@ -110,7 +110,7 @@ const AGENCIAS_CONFIG = {
         { id: "propia", nombre: "Financiación propia Frasa", tna: 46, nota: "Financiación directa de agencia" }
       ]
     }
-  },
+  }
 };
 
 /**
