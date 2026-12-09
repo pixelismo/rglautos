@@ -89,9 +89,9 @@ const AGENCIAS_CONFIG = {
       display: "2966 62-66-66"
     },
     direcciones: [
-      "Sureda 56, Río Gallegos" // TODO confirmar: en Instagram figura Sureda 72
+      "Av. Gral. Ángel Sureda 56, Río Gallegos"
     ],
-    horarios: "Lun–Vie 9:00–13:00 y 15:00–20:00; Sáb 10:00–13:00", // TODO confirmar horarios de Frasa
+    horarios: "Lun–Vie 11:00–13:00 y 17:00–20:00; Sáb 11:00–14:00",
     home: {
       titular: "Encontrá tu próximo auto en Río Gallegos",
       subtitulo: "Unidades seleccionadas y verificadas, con financiación propia y permuta.",
