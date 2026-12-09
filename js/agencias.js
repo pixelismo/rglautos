@@ -77,6 +77,40 @@ const AGENCIAS_CONFIG = {
       ]
     }
   }
+  frasa: {
+    slug: "frasa",
+    nombre: "Frasa Automotores",
+    nombreCorto: "Frasa",
+    iniciales: "FA",
+    logo: null,
+    icono: null,
+    whatsapp: {
+      numero: "5492966626666",
+      display: "2966 62-66-66"
+    },
+    direcciones: [
+      "Sureda 56, Río Gallegos" // TODO confirmar: en Instagram figura Sureda 72
+    ],
+    horarios: "Lun–Vie 9:00–13:00 y 15:00–20:00; Sáb 10:00–13:00", // TODO confirmar horarios de Frasa
+    home: {
+      titular: "Encontrá tu próximo auto en Río Gallegos",
+      subtitulo: "Unidades seleccionadas y verificadas, con financiación propia y permuta.",
+      tiraFinanciacionBadge: "Financiación Directa",
+      tiraFinanciacion: "Financiación propia y permuta",
+      tiraFinanciacionDesc: "Adquirí tu nuevo vehículo con financiación propia de Frasa Automotores. Tramitación directa en Río Gallegos y aceptación de permuta."
+    },
+    financiacion: {
+      nombre: "Financiación propia",
+      etiquetaCorta: "Financiación propia",
+      tna: 46, // TODO confirmar
+      plazos: [3, 6, 9, 12], // TODO confirmar
+      plazoDefault: 12,
+      porcentajeMaximo: 50, // TODO confirmar
+      opciones: [
+        { id: "propia", nombre: "Financiación propia Frasa", tna: 46, nota: "Financiación directa de agencia" }
+      ]
+    }
+  },
 };
 
 /**
